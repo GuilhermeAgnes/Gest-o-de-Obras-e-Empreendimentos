@@ -44,6 +44,20 @@ public class GestorObras {
             System.out.println("Obra nao encontrada.");
             return;
         }
+
+        String statusAtual = obra.getStatus();
+        boolean transicaoPermitida =
+                (statusAtual.equals("PLANEJADA") && novoStatus.equals("EM_ANDAMENTO")) ||
+                (statusAtual.equals("PLANEJADA") && novoStatus.equals("CANCELADA")) ||
+                (statusAtual.equals("EM_ANDAMENTO") && novoStatus.equals("CONCLUIDA")) ||
+                (statusAtual.equals("EM_ANDAMENTO") && novoStatus.equals("CANCELADA"));
+
+        if (!transicaoPermitida) {
+            System.out.println("Transicao de status invalida: "
+                    + statusAtual + " -> " + novoStatus);
+            return;
+        }
+
         obra.setStatus(novoStatus);
         System.out.println("Status atualizado: " + obra.getNome() + " -> " + novoStatus);
     }
@@ -83,14 +97,17 @@ public class GestorObras {
         funcionarios.add(f);
     }
 
-    public void alocarFuncionario(int obraId, int funcionarioId) {
+    public int cancelarObra(int obraId) {
         Obra obra = buscarObra(obraId);
-        Funcionario func = buscarFuncionario(funcionarioId);
-        if (obra == null || func == null) {
-            System.out.println("Obra ou funcionario nao encontrado.");
-            return;
+        if (obra == null) {
+            System.out.println("Obra nao encontrada.");
+            return 0;
         }
-        System.out.println("Funcionario " + func.getNome() + " alocado em " + obra.getNome());
+
+        int materiaisLiberados = obra.getMateriaisIds().size();
+        obra.setStatus("CANCELADA");
+        System.out.println("Obra cancelada: " + obra.getNome());
+        return materiaisLiberados;
     }
 
     /**
